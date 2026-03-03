@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { BookOpen, Sparkles } from 'lucide-react';
 import { useAutoScroll } from './AutoScrollContext';
 import { useContent } from '../hooks/useContent';
+import { useWebHaptics } from 'web-haptics/react';
 
 // Enhanced spring configs for realistic paper physics
 const pageFlipSpring = {
@@ -33,7 +34,7 @@ const PageFlipIndicator: React.FC<{ isFlipping: boolean }> = ({ isFlipping }) =>
                 {[...Array(5)].map((_, i) => (
                     <motion.div
                         key={i}
-                        className="absolute w-1 h-12 bg-gradient-to-b from-amber-100/0 via-amber-200/40 to-amber-100/0 rounded-full"
+                        className="absolute w-1 h-12 bg-linear-to-b from-amber-100/0 via-amber-200/40 to-amber-100/0 rounded-full"
                         style={{
                             right: `${i * 3}px`,
                             top: `${(i - 2) * 15}px`
@@ -135,7 +136,7 @@ const CoverPageContent: React.FC<{ autoTrigger?: boolean }> = ({ autoTrigger }) 
         >
             {/* Primary shimmer effect */}
             <motion.div
-                className="absolute inset-0 bg-gradient-to-tr from-transparent via-yellow-200/15 to-transparent -skew-x-12"
+                className="absolute inset-0 bg-linear-to-tr from-transparent via-yellow-200/15 to-transparent -skew-x-12"
                 initial={{ x: '-100%' }}
                 whileHover={{ x: '100%' }}
                 animate={autoTrigger ? { x: ['-100%', '100%'] } : {}}
@@ -144,7 +145,7 @@ const CoverPageContent: React.FC<{ autoTrigger?: boolean }> = ({ autoTrigger }) 
 
             {/* Secondary shimmer for depth */}
             <motion.div
-                className="absolute inset-0 bg-gradient-to-bl from-rose-400/10 via-transparent to-yellow-100/10"
+                className="absolute inset-0 bg-linear-to-bl from-rose-400/10 via-transparent to-yellow-100/10"
                 animate={{ opacity: [0.3, 0.6, 0.3] }}
                 transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
             />
@@ -318,6 +319,7 @@ const BookPage: React.FC<{
 };
 
 export const StoryBook: React.FC = () => {
+    const { trigger } = useWebHaptics();
     const [currentPage, setCurrentPage] = useState(0);
     const [isFlipping, setIsFlipping] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -389,15 +391,17 @@ export const StoryBook: React.FC = () => {
         if (isFlipping) return;
 
         if (direction === 'next' && currentPage < pages.length - 1) {
+            trigger('soft');
             setIsFlipping(true);
             setCurrentPage(currentPage + 1);
             setTimeout(() => setIsFlipping(false), 800);
         } else if (direction === 'prev' && currentPage > 0) {
+            trigger('soft');
             setIsFlipping(true);
             setCurrentPage(currentPage - 1);
             setTimeout(() => setIsFlipping(false), 800);
         }
-    }, [currentPage, pages.length, isFlipping]);
+    }, [currentPage, pages.length, isFlipping, trigger]);
 
     const nextPage = () => flipPage('next');
     const prevPage = () => flipPage('prev');
@@ -462,7 +466,7 @@ export const StoryBook: React.FC = () => {
 
                 {/* Back Cover with shadow */}
                 <div
-                    className="absolute inset-0 bg-gradient-to-br from-white to-slate-50 rounded-r-lg border border-slate-200"
+                    className="absolute inset-0 bg-linear-to-br from-white to-slate-50 rounded-r-lg border border-slate-200"
                     style={{
                         transform: 'translateZ(-15px)',
                         boxShadow: '5px 5px 20px rgba(0,0,0,0.15)'

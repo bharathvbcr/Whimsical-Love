@@ -2,9 +2,16 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Play, Sparkles } from 'lucide-react';
 import { useExperience } from './AutoScrollContext';
+import { useWebHaptics } from 'web-haptics/react';
 
 export const BeginOverlay: React.FC = () => {
     const { hasStarted, startExperience } = useExperience();
+    const { trigger } = useWebHaptics();
+
+    const handleStart = () => {
+        trigger('medium');
+        startExperience();
+    };
 
     return (
         <AnimatePresence>
@@ -60,7 +67,7 @@ export const BeginOverlay: React.FC = () => {
 
                         {/* Start Button */}
                         <motion.button
-                            onClick={startExperience}
+                            onClick={handleStart}
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             className="group relative inline-flex items-center gap-4 px-10 py-5 bg-rose-500 hover:bg-rose-600 text-white font-sans text-xl font-semibold rounded-full shadow-xl shadow-rose-500/30 transition-all duration-300"
@@ -77,7 +84,7 @@ export const BeginOverlay: React.FC = () => {
 
                     {/* Click anywhere to start */}
                     <div
-                        onClick={startExperience}
+                        onClick={handleStart}
                         className="absolute inset-0 z-0 cursor-pointer"
                     />
                 </motion.div>
